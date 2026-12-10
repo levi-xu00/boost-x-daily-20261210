@@ -42,7 +42,17 @@ for (const post of posts) {
   seen.add(post);
 }
 
+// All four posts must come from the one account that entered them.
+const handles = new Set(
+  posts.map((post) => (post as string).split("/")[3].toLowerCase()),
+);
+if (handles.size !== 1) {
+  throw new Error(`posts must share one account, found ${[...handles].join(", ")}`);
+}
+
 mkdirSync(outputDir, { recursive: true });
 writeFileSync(join(outputDir, "POSTS.json"), raw);
 writeFileSync(join(outputDir, "posts.txt"), posts.join("\n") + "\n");
-console.log(`copied ${posts.length} post(s) to ${join(outputDir, "POSTS.json")}`);
+console.log(
+  `copied ${posts.length} post(s) from @${[...handles][0]} to ${join(outputDir, "POSTS.json")}`,
+);
